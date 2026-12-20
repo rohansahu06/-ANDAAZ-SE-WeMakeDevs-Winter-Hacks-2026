@@ -63,6 +63,7 @@ export default function App() {
   const [savingRecipe, setSavingRecipe] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const savingRecipeInFlightRef = useRef(false);
 
   // Library state
   const [libraryRecipes, setLibraryRecipes] = useState<StructuredRecipe[]>([]);
@@ -256,6 +257,7 @@ export default function App() {
     setLibraryHasMore(false);
     setLibraryError(null);
     setLibraryLoadMoreError(null);
+    savingRecipeInFlightRef.current = false;
     setSavingRecipe(false);
     setSaveError(null);
     setSavedNotice(null);
@@ -445,7 +447,12 @@ export default function App() {
         return;
       }
 
+      if (savingRecipeInFlightRef.current) {
+        return;
+      }
+
       const uid = user.uid;
+      savingRecipeInFlightRef.current = true;
       setSavingRecipe(true);
       setSaveError(null);
       setSavedNotice(null);
@@ -520,6 +527,7 @@ export default function App() {
         }
         setSaveError(parseFriendlyErrorMessage(err, 'Unable to save recipe to Firestore.'));
       } finally {
+        savingRecipeInFlightRef.current = false;
         if (currentAuthUidRef.current === uid) {
           setSavingRecipe(false);
         }

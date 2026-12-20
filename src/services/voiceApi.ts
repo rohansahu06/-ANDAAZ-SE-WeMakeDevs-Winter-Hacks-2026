@@ -107,11 +107,15 @@ export async function extractRecipeFromTranscript(params: {
 }): Promise<StructuredRecipe> {
   const authHeaders = await getAuthHeaders(params.idToken);
   const confirmedOverrides = (params.existingIngredients ?? [])
-    .filter((item) => item.provenance === 'user_confirmed')
+    .filter(
+      (item) =>
+        item.provenance === 'user_confirmed' ||
+        (item.provenance === 'unknown' && item.needsClarification === false)
+    )
     .map((item) => ({
       spokenName: item.spokenName,
       name: item.name,
-      quantity: item.quantity,
+      quantity: item.provenance === 'unknown' ? null : item.quantity,
       unit: item.unit,
       userNote: item.userNote,
     }));

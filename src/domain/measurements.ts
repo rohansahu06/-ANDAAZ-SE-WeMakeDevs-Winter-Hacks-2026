@@ -138,7 +138,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Whole Spices (Jeera / Rai / Saunf)',
-    aliases: ['jeera', 'cumin', 'mustard seeds', 'rai', 'sarson', 'saunf', 'fennel', 'ajwain', 'methi seeds', 'kalonji'],
+    aliases: ['jeera', 'cumin', 'mustard seeds', 'rai', 'sarson', 'saunf', 'fennel', 'ajwain', 'methi seeds', 'kalonji', 'जीरा', 'राई', 'सरसों', 'सौंफ', 'अजवाइन', 'कलौंजी'],
     isLiquid: false,
     densityGPerMl: 0.46,
     mutthiGrams: null,
@@ -147,7 +147,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Sugar / Jaggery (Cheeni / Gud)',
-    aliases: ['sugar', 'cheeni', 'chini', 'jaggery', 'gud', 'shakkar'],
+    aliases: ['sugar', 'cheeni', 'chini', 'jaggery', 'gud', 'shakkar', 'चीनी', 'शक्कर', 'गुड़'],
     isLiquid: false,
     densityGPerMl: 0.85,
     mutthiGrams: [30, 42],
@@ -156,7 +156,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Paneer',
-    aliases: ['paneer', 'cottage cheese'],
+    aliases: ['paneer', 'cottage cheese', 'पनीर'],
     isLiquid: false,
     densityGPerMl: 0.82,
     mutthiGrams: null,
@@ -165,7 +165,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Onion (Pyaaz)',
-    aliases: ['onion', 'pyaaz', 'pyaz', 'kanda'],
+    aliases: ['onion', 'pyaaz', 'pyaz', 'kanda', 'प्याज', 'प्याज़', 'कांदा'],
     isLiquid: false,
     densityGPerMl: 0.65,
     mutthiGrams: [35, 50],
@@ -174,7 +174,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Tomato (Tamatar)',
-    aliases: ['tomato', 'tamatar'],
+    aliases: ['tomato', 'tamatar', 'टमाटर'],
     isLiquid: false,
     densityGPerMl: 0.75,
     mutthiGrams: null,
@@ -183,7 +183,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Garlic Cloves (Lahsun)',
-    aliases: ['garlic', 'lahsun', 'lasan', 'garlic cloves'],
+    aliases: ['garlic', 'lahsun', 'lasan', 'garlic cloves', 'लहसुन'],
     isLiquid: false,
     densityGPerMl: 0.6,
     mutthiGrams: null,
@@ -192,7 +192,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Fresh Herbs (Dhania / Kadi Patta)',
-    aliases: ['coriander', 'dhania', 'cilantro', 'curry leaves', 'curry leaf', 'kadi patta', 'kari patta', 'pudina', 'mint'],
+    aliases: ['coriander', 'dhania', 'cilantro', 'curry leaves', 'curry leaf', 'kadi patta', 'kari patta', 'pudina', 'mint', 'धनिया', 'कड़ी पत्ता', 'पुदीना'],
     isLiquid: false,
     densityGPerMl: 0.22,
     mutthiGrams: [10, 20],
@@ -201,7 +201,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Ginger (Adrak)',
-    aliases: ['ginger', 'adrak'],
+    aliases: ['ginger', 'adrak', 'अदरक'],
     isLiquid: false,
     densityGPerMl: 0.58,
     mutthiGrams: null,
@@ -210,7 +210,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Chicken',
-    aliases: ['chicken', 'murgh', 'poultry'],
+    aliases: ['chicken', 'murgh', 'poultry', 'चिकन', 'मुर्ग'],
     isLiquid: false,
     densityGPerMl: 0.95,
     mutthiGrams: null,
@@ -219,7 +219,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Potato (Aloo)',
-    aliases: ['potato', 'potatoes', 'aloo', 'alu'],
+    aliases: ['potato', 'potatoes', 'aloo', 'alu', 'आलू'],
     isLiquid: false,
     densityGPerMl: 0.72,
     mutthiGrams: null,
@@ -228,7 +228,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Green Peas (Matar)',
-    aliases: ['peas', 'green peas', 'matar'],
+    aliases: ['peas', 'green peas', 'matar', 'मटर'],
     isLiquid: false,
     densityGPerMl: 0.62,
     mutthiGrams: [28, 40],
@@ -237,7 +237,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Carrot (Gajar)',
-    aliases: ['carrot', 'carrots', 'gajar'],
+    aliases: ['carrot', 'carrots', 'gajar', 'गाजर'],
     isLiquid: false,
     densityGPerMl: 0.64,
     mutthiGrams: null,
@@ -246,7 +246,7 @@ const INGREDIENT_PROFILES: IngredientDensityProfile[] = [
   },
   {
     canonicalName: 'Cauliflower (Gobhi)',
-    aliases: ['cauliflower', 'gobhi', 'gobi', 'phool gobhi'],
+    aliases: ['cauliflower', 'gobhi', 'gobi', 'phool gobhi', 'गोभी', 'फूलगोभी'],
     isLiquid: false,
     densityGPerMl: 0.45,
     mutthiGrams: null,
@@ -524,7 +524,7 @@ export function resolveIngredientMeasurement(
         confidence,
         needsClarification,
         clarificationQuestion: needsClarification
-          ? `Spoken measure "${expr || `${validQuantity} ${unit}`}" uses a household ${unit} (estimated at ${katoriMl} ml). Confirm your ${unit} size or enter an exact amount.`
+          ? `Spoken measure "${expr || `${validQuantity} ${unit}`}" uses a household ${unit} (estimated at ${unitMl} ml). Confirm your ${unit} size or enter an exact amount.`
           : null,
         preparationState: prepState,
         scalable: true,
@@ -638,28 +638,52 @@ export function resolveIngredientMeasurement(
     };
   }
 
-  const pieceRange = profile?.pieceGrams ?? null;
-  const min = pieceRange ? roundToOneDecimal(pieceRange[0] * validQuantity) : null;
-  const max = pieceRange ? roundToOneDecimal(pieceRange[1] * validQuantity) : null;
-  const center = min !== null && max !== null ? roundToOneDecimal((min + max) / 2) : null;
+  // Rule 5b: Recognized explicit count/length units only
+  if (unit === 'piece' || unit === 'clove' || unit === 'sprig' || unit === 'inch') {
+    const pieceRange = unit === 'inch' ? null : (profile?.pieceGrams ?? null);
+    const min = pieceRange ? roundToOneDecimal(pieceRange[0] * validQuantity) : null;
+    const max = pieceRange ? roundToOneDecimal(pieceRange[1] * validQuantity) : null;
+    const center = min !== null && max !== null ? roundToOneDecimal((min + max) / 2) : null;
 
+    return {
+      id: input.id,
+      name: input.name,
+      spokenName: input.spokenName || input.name,
+      quantity: validQuantity,
+      unit,
+      gramsEstimate: center,
+      gramsRangeMin: min,
+      gramsRangeMax: max,
+      isLiquid: false,
+      provenance: input.explicitlySpoken === false ? 'estimated' : 'explicit',
+      originalExpression: expr || `${validQuantity} ${unit} ${input.name}`,
+      confidence: 'high',
+      needsClarification: false,
+      clarificationQuestion: null,
+      preparationState: prepState,
+      scalable: true,
+      userNote: '',
+    };
+  }
+
+  // Rule 6: Unrecognized/unsupported units are honestly flagged as unknown instead of falsely explicit
   return {
     id: input.id,
     name: input.name,
     spokenName: input.spokenName || input.name,
     quantity: validQuantity,
     unit,
-    gramsEstimate: center,
-    gramsRangeMin: min,
-    gramsRangeMax: max,
-    isLiquid: false,
-    provenance: input.explicitlySpoken === false ? 'estimated' : 'explicit',
+    gramsEstimate: null,
+    gramsRangeMin: null,
+    gramsRangeMax: null,
+    isLiquid,
+    provenance: 'unknown',
     originalExpression: expr || `${validQuantity} ${unit} ${input.name}`,
-    confidence: 'high',
-    needsClarification: false,
-    clarificationQuestion: null,
+    confidence: 'low',
+    needsClarification: true,
+    clarificationQuestion: `Unit "${unit}" in "${expr || `${validQuantity} ${unit} ${input.name}`}" is not a recognized standard measure. Confirm using a standard unit or keep it as to-taste / as-needed.`,
     preparationState: prepState,
-    scalable: true,
+    scalable: false,
     userNote: '',
   };
 }

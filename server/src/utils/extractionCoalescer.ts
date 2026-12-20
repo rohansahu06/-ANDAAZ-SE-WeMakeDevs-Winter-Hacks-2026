@@ -26,6 +26,10 @@ export function createRecipeExtractionCoalescer(deps?: RecipeExtractionDeps) {
     payload: Omit<ExtractionPayload, 'signal'>,
     signal: AbortSignal
   ): Promise<ExtractionResult> {
+    if (signal.aborted) {
+      throw new RecipeExtractionError('Recipe extraction was cancelled.', 499);
+    }
+
     const keyHash = crypto
       .createHash('sha256')
       .update(
@@ -52,6 +56,8 @@ export function createRecipeExtractionCoalescer(deps?: RecipeExtractionDeps) {
           inFlight.delete(keyHash);
         }
       });
+      // Prevent unhandledRejection if every subscriber aborts before the shared call settles
+      promise.catch(() => undefined);
       targetEntry = { promise, activeSubscribers: 0, sharedController };
       inFlight.set(keyHash, targetEntry);
     }

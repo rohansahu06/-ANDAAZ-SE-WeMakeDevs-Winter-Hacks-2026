@@ -39,7 +39,7 @@ export function ClarificationDialog({
     if (ingredient) {
       setQuantityText(ingredient.quantity !== null ? String(ingredient.quantity) : '');
       setUnit(
-        ingredient.unit && ingredient.unit !== 'to taste / as needed'
+        CULINARY_UNIT_OPTIONS.some((opt) => opt.value === ingredient.unit)
           ? ingredient.unit
           : 'g'
       );

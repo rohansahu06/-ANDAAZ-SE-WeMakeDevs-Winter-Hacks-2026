@@ -106,19 +106,44 @@ function prepareRecipePayload(recipe: StructuredRecipe, ownerId: string) {
     correctedTranscript: clampString(recipe.correctedTranscript, 20000),
     imageKey: normalizeImageKey(recipe.imageKey),
     ...(cleanMeta ? { imageMetadata: cleanMeta } : {}),
-    ingredients: recipe.ingredients.slice(0, 60).map((ing) => ({
-      ...ing,
-      id: sanitizeId(ing.id),
-      name: clampString(ing.name, 120),
-      spokenName: clampString(ing.spokenName, 120),
-      unit: clampString(ing.unit, 40),
-      originalExpression: clampString(ing.originalExpression, 200),
-      preparationState: clampString(ing.preparationState, 80),
-      clarificationQuestion: ing.clarificationQuestion
-        ? clampString(ing.clarificationQuestion, 400)
-        : null,
-      userNote: clampString(ing.userNote, 240),
-    })),
+    ingredients: recipe.ingredients.slice(0, 60).map((ing) => {
+      const sanitizeOptionalNumber = (val: number | null, max = 100000): number | null =>
+        typeof val === 'number' && Number.isFinite(val) && val >= 0
+          ? Math.min(max, val)
+          : null;
+      const provenance =
+        ing.provenance === 'explicit' ||
+        ing.provenance === 'estimated' ||
+        ing.provenance === 'user_confirmed' ||
+        ing.provenance === 'unknown'
+          ? ing.provenance
+          : 'unknown';
+      const confidence =
+        ing.confidence === 'high' || ing.confidence === 'medium' || ing.confidence === 'low'
+          ? ing.confidence
+          : 'low';
+      return {
+        id: sanitizeId(ing.id),
+        name: clampString(ing.name, 120),
+        spokenName: clampString(ing.spokenName, 120),
+        quantity: sanitizeOptionalNumber(ing.quantity),
+        unit: clampString(ing.unit, 40),
+        gramsEstimate: sanitizeOptionalNumber(ing.gramsEstimate, 500000),
+        gramsRangeMin: sanitizeOptionalNumber(ing.gramsRangeMin, 500000),
+        gramsRangeMax: sanitizeOptionalNumber(ing.gramsRangeMax, 500000),
+        isLiquid: Boolean(ing.isLiquid),
+        provenance,
+        originalExpression: clampString(ing.originalExpression, 200),
+        confidence,
+        needsClarification: Boolean(ing.needsClarification),
+        clarificationQuestion: ing.clarificationQuestion
+          ? clampString(ing.clarificationQuestion, 400)
+          : null,
+        preparationState: clampString(ing.preparationState, 80),
+        scalable: Boolean(ing.scalable),
+        userNote: clampString(ing.userNote, 240),
+      };
+    }),
     steps: recipe.steps.slice(0, 50).map((step, idx) => ({
       stepNumber: idx + 1,
       instruction: clampString(step.instruction, 600),

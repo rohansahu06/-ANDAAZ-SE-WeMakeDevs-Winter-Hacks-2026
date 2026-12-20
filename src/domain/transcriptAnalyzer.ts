@@ -19,7 +19,7 @@ const VAGUE_QUANTITY_PATTERNS: Array<{ regex: RegExp; reason: string; category: 
     category: 'quantity',
   },
   {
-    regex: /\b(katori|mutthi|muthi|chutki|glass|gilas|pao|pav|gaddi|gathi)\b/gi,
+    regex: /\b(katori|mutthi|muthi|chutki|chammach|chamach|glass|gilas|pao|pav|gaddi|gathi)\b/gi,
     reason: 'Household vessel or regional measure — converted using ingredient density and katori calibration.',
     category: 'unit',
   },
@@ -39,7 +39,7 @@ const VAGUE_QUANTITY_PATTERNS: Array<{ regex: RegExp; reason: string; category: 
     category: 'quantity',
   },
   {
-    regex: new RegExp('(कटोरी|मुट्ठी|चुटकी|गिलास|पाव|गड्डी)'.normalize('NFD'), 'g'),
+    regex: new RegExp('(कटोरी|मुट्ठी|चुटकी|चम्मच|गिलास|पाव|गड्डी)'.normalize('NFD'), 'g'),
     reason: 'Household Indian vessel or regional measure — converted using ingredient density and katori calibration.',
     category: 'unit',
   },
