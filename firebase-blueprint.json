@@ -1,0 +1,288 @@
+{
+  "entities": {
+    "Recipe": {
+      "title": "Recipe",
+      "description": "A structured family recipe generated from spoken cooking instructions with explicit measurement provenance.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique recipe document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the recipe owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Recipe title."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional short authentic description of the dish."
+        },
+        "cuisine": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Regional cuisine label."
+        },
+        "servings": {
+          "type": "number",
+          "description": "Base serving count (1 to 100)."
+        },
+        "prepTimeMinutes": {
+          "type": "number",
+          "description": "Preparation duration in minutes."
+        },
+        "cookTimeMinutes": {
+          "type": "number",
+          "description": "Cooking duration in minutes."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["hi", "en", "hinglish", "auto"],
+          "description": "Primary language of the recording."
+        },
+        "originalTranscript": {
+          "type": "string",
+          "maxLength": 20000,
+          "description": "Verbatim original transcript preserved for auditability."
+        },
+        "correctedTranscript": {
+          "type": "string",
+          "maxLength": 20000,
+          "description": "User-reviewed transcript text."
+        },
+        "imageKey": {
+          "type": "string",
+          "maxLength": 80,
+          "enum": [
+            "uploaded_intergenerational_kitchen",
+            "uploaded_dadi_ladle_pot",
+            "uploaded_dadi_sunlit_pot",
+            "uploaded_three_gen_measuring",
+            "uploaded_three_gen_belan",
+            "uploaded_cookbook_mutton_notes",
+            "uploaded_chulha_roti",
+            "uploaded_biryani_journal",
+            "uploaded_chicken_masala_kadai",
+            "uploaded_devanagari_masala",
+            "hero_dadi_kitchen",
+            "indian_household_measures",
+            "recording_family_recipe",
+            "dish_dal_tadka",
+            "indian_spices_ingredients",
+            "dish_paneer_masala"
+          ],
+          "description": "Key referencing curated culinary photography fallback asset."
+        },
+        "imageMetadata": {
+          "type": "object",
+          "description": "Optional metadata linking the recipe to an AI-generated dish image record or status."
+        },
+        "ingredients": {
+          "type": "array",
+          "description": "Bounded list (max 60) of structured ingredients with measurement provenance."
+        },
+        "steps": {
+          "type": "array",
+          "description": "Bounded list (max 50) of ordered cooking instructions."
+        },
+        "aiSuggestions": {
+          "type": "array",
+          "description": "Bounded list (max 20) of clearly separated optional AI suggestions."
+        },
+        "uncertainties": {
+          "type": "array",
+          "description": "Bounded list (max 30) of flagged ambiguities."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "cuisine",
+        "servings",
+        "prepTimeMinutes",
+        "cookTimeMinutes",
+        "language",
+        "originalTranscript",
+        "correctedTranscript",
+        "imageKey",
+        "ingredients",
+        "steps",
+        "aiSuggestions",
+        "uncertainties",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RecipeImage": {
+      "title": "RecipeImage",
+      "description": "AI-generated dish photograph record associated with a saved recipe.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipeId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dataUrl": {
+          "type": "string",
+          "maxLength": 480000
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/webp", "image/jpeg", "image/png"]
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "byteSize": {
+          "type": "number"
+        },
+        "provider": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "prompt": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "altText": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "fingerprint": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "recipeId",
+        "ownerId",
+        "dataUrl",
+        "mimeType",
+        "width",
+        "height",
+        "byteSize",
+        "provider",
+        "model",
+        "prompt",
+        "altText",
+        "fingerprint",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "User preferences for measurement units, katori calibration, language, and privacy controls.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["hinglish", "hi", "en", "auto"]
+        },
+        "unitSystem": {
+          "type": "string",
+          "enum": ["metric", "household", "both"]
+        },
+        "defaultServings": {
+          "type": "number"
+        },
+        "katoriMl": {
+          "type": "number"
+        },
+        "storeTranscriptHistory": {
+          "type": "boolean"
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "preferredLanguage",
+        "unitSystem",
+        "defaultServings",
+        "katoriMl",
+        "storeTranscriptHistory",
+        "reducedMotion",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/recipes/{recipeId}": {
+      "schema": {
+        "$ref": "#/entities/Recipe"
+      },
+      "description": "User-owned saved family recipes with preserved transcripts and measurement provenance."
+    },
+    "/recipeImages/{imageId}": {
+      "schema": {
+        "$ref": "#/entities/RecipeImage"
+      },
+      "description": "User-owned AI-generated dish photographs bound strictly to a saved recipe."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": {
+        "$ref": "#/entities/UserPreferences"
+      },
+      "description": "Per-user cooking measurement calibration and privacy preferences."
+    }
+  }
+}

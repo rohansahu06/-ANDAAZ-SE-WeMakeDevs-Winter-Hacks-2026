@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Lint, Deterministic Tests, Build & Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NODE_ENV: test
+      ENABLE_PAID_IMAGE_GENERATION: 'false'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Bun 1.4.5
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+
+      - name: Install dependencies (frozen lockfile)
+        run: bun install --frozen-lockfile
+
+      - name: TypeScript typecheck
+        run: npm run lint
+
+      - name: Oxlint static analysis
+        run: npm run lint:code
+
+      - name: Firestore security rules lint
+        run: npm run lint:rules
+
+      - name: Production build (Vite client + esbuild server)
+        run: npm run build
+
+      - name: Server bundle syntax check
+        run: node --check server.js
+
+      - name: Deterministic test suite (no external secrets or Java required)
+        run: npx vitest run --no-file-parallelism --exclude tests/firestore.rules.emulator.test.ts --exclude tests/apiIntegration.test.ts --exclude tests/e2eAndAccessibility.test.ts
+
+      - name: Client bundle secret-leak scan
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          const dir = "dist/assets";
+          const files = fs.readdirSync(dir).filter(f => f.endsWith(".js"));
+          if (files.length === 0) { console.error("No JS chunks found"); process.exit(1); }
+          const patterns = [
+            ["GEMINI_API_KEY", /GEMINI_API_KEY/],
+            ["FIREBASE_PROJECT_ID", /FIREBASE_PROJECT_ID/],
+            ["FIREBASE_AUTH_EMULATOR_HOST", /FIREBASE_AUTH_EMULATOR_HOST/],
+            ["ENABLE_PAID_IMAGE_GENERATION", /ENABLE_PAID_IMAGE_GENERATION/],
+            ["PRIVATE_KEY", /BEGIN (RSA |EC )?PRIVATE KEY/],
+            ["SERVICE_ACCOUNT_KEY", /"private_key_id"/],
+            ["SECURETOKEN_CERT_URL", /securetoken@system\.gserviceaccount\.com/],
+          ];
+          let leaks = 0;
+          for (const file of files) {
+            const txt = fs.readFileSync(path.join(dir, file), "utf8");
+            for (const [label, re] of patterns) {
+              if (re.test(txt)) { console.error("LEAK:", label, file); leaks++; }
+            }
+          }
+          console.log("Scanned", files.length, "chunks, leaks:", leaks);
+          process.exit(leaks ? 1 : 0);
+          '
+
+      - name: Dependency vulnerability audit
+        run: bun audit

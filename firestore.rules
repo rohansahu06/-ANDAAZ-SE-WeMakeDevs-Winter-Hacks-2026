@@ -1,0 +1,368 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidImageMetadata(meta) {
+      return meta is map &&
+        meta.keys().hasAll(['status', 'source', 'provider', 'model', 'prompt', 'altText', 'fingerprint']) &&
+        meta.keys().hasOnly([
+          'imageId',
+          'status',
+          'source',
+          'provider',
+          'model',
+          'prompt',
+          'altText',
+          'fingerprint',
+          'cameraAngle',
+          'lensSpec',
+          'latencyMs',
+          'errorCode',
+          'errorMessage',
+          'updatedAt'
+        ]) &&
+        (!('imageId' in meta) || meta.imageId == null || isValidId(meta.imageId)) &&
+        meta.status in ['idle', 'generating', 'ready', 'ambiguous', 'unavailable', 'failed'] &&
+        meta.source in ['ai_generated', 'curated_reference', 'none'] &&
+        isValidString(meta.provider, 0, 80) &&
+        isValidString(meta.model, 0, 80) &&
+        isValidString(meta.prompt, 0, 2000) &&
+        isValidString(meta.altText, 0, 300) &&
+        isValidString(meta.fingerprint, 0, 64) &&
+        (!('cameraAngle' in meta) || meta.cameraAngle in ['45-degree', 'overhead', 'close-up', 'eye-level']) &&
+        (!('lensSpec' in meta) || isValidString(meta.lensSpec, 0, 120)) &&
+        (!('latencyMs' in meta) || (meta.latencyMs is number && meta.latencyMs >= 0 && meta.latencyMs <= 300000)) &&
+        (!('errorCode' in meta) || isValidString(meta.errorCode, 0, 64)) &&
+        (!('errorMessage' in meta) || isValidString(meta.errorMessage, 0, 400)) &&
+        (!('updatedAt' in meta) || isValidString(meta.updatedAt, 0, 64));
+    }
+
+    function isValidRecipe(data) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'title',
+          'cuisine',
+          'servings',
+          'prepTimeMinutes',
+          'cookTimeMinutes',
+          'language',
+          'originalTranscript',
+          'correctedTranscript',
+          'imageKey',
+          'ingredients',
+          'steps',
+          'aiSuggestions',
+          'uncertainties',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'title',
+          'description',
+          'cuisine',
+          'servings',
+          'prepTimeMinutes',
+          'cookTimeMinutes',
+          'language',
+          'originalTranscript',
+          'correctedTranscript',
+          'imageKey',
+          'imageMetadata',
+          'ingredients',
+          'steps',
+          'aiSuggestions',
+          'uncertainties',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isValidString(data.title, 1, 160) &&
+        (!('description' in data) || isValidString(data.description, 0, 400)) &&
+        isValidString(data.cuisine, 0, 80) &&
+        data.servings is number && data.servings >= 1 && data.servings <= 100 &&
+        data.prepTimeMinutes is number && data.prepTimeMinutes >= 0 && data.prepTimeMinutes <= 1440 &&
+        data.cookTimeMinutes is number && data.cookTimeMinutes >= 0 && data.cookTimeMinutes <= 1440 &&
+        data.language in ['hi', 'en', 'hinglish', 'auto'] &&
+        isValidString(data.originalTranscript, 0, 20000) &&
+        isValidString(data.correctedTranscript, 0, 20000) &&
+        data.imageKey in [
+          'uploaded_intergenerational_kitchen',
+          'uploaded_dadi_ladle_pot',
+          'uploaded_dadi_sunlit_pot',
+          'uploaded_three_gen_measuring',
+          'uploaded_three_gen_belan',
+          'uploaded_cookbook_mutton_notes',
+          'uploaded_chulha_roti',
+          'uploaded_biryani_journal',
+          'uploaded_chicken_masala_kadai',
+          'uploaded_devanagari_masala',
+          'hero_dadi_kitchen',
+          'indian_household_measures',
+          'recording_family_recipe',
+          'dish_dal_tadka',
+          'indian_spices_ingredients',
+          'dish_paneer_masala'
+        ] &&
+        (!('imageMetadata' in data) || isValidImageMetadata(data.imageMetadata)) &&
+        data.ingredients is list && data.ingredients.size() <= 60 &&
+        (data.ingredients.size() == 0 || (
+          data.ingredients[0] is map &&
+          data.ingredients[0].keys().hasAll(['id', 'name', 'unit', 'provenance']) &&
+          data.ingredients[0].provenance in ['explicit', 'estimated', 'user_confirmed', 'unknown']
+        )) &&
+        data.steps is list && data.steps.size() <= 50 &&
+        (data.steps.size() == 0 || (
+          data.steps[0] is map &&
+          data.steps[0].keys().hasAll(['stepNumber', 'instruction', 'heatLevel']) &&
+          data.steps[0].heatLevel in ['low', 'medium', 'high', 'simmer', 'unspecified']
+        )) &&
+        data.aiSuggestions is list && data.aiSuggestions.size() <= 20 &&
+        (data.aiSuggestions.size() == 0 || (data.aiSuggestions[0] is string && data.aiSuggestions[0].size() <= 300)) &&
+        data.uncertainties is list && data.uncertainties.size() <= 30 &&
+        (data.uncertainties.size() == 0 || (data.uncertainties[0] is string && data.uncertainties[0].size() <= 300)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRecipeImage(data) {
+      return data.keys().hasAll([
+          'id',
+          'recipeId',
+          'ownerId',
+          'dataUrl',
+          'mimeType',
+          'width',
+          'height',
+          'byteSize',
+          'provider',
+          'model',
+          'prompt',
+          'altText',
+          'fingerprint',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'recipeId',
+          'ownerId',
+          'dataUrl',
+          'mimeType',
+          'width',
+          'height',
+          'byteSize',
+          'provider',
+          'model',
+          'prompt',
+          'altText',
+          'fingerprint',
+          'cameraAngle',
+          'lensSpec',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.recipeId) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isValidString(data.dataUrl, 32, 480000) &&
+        data.dataUrl.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$') &&
+        data.mimeType in ['image/webp', 'image/jpeg', 'image/png'] &&
+        data.width is number && data.width >= 64 && data.width <= 2048 &&
+        data.height is number && data.height >= 64 && data.height <= 2048 &&
+        data.byteSize is number && data.byteSize >= 24 && data.byteSize <= 360000 &&
+        isValidString(data.provider, 1, 80) &&
+        isValidString(data.model, 1, 80) &&
+        isValidString(data.prompt, 1, 2000) &&
+        isValidString(data.altText, 1, 300) &&
+        isValidString(data.fingerprint, 1, 64) &&
+        (!('cameraAngle' in data) || data.cameraAngle in ['45-degree', 'overhead', 'close-up', 'eye-level']) &&
+        (!('lensSpec' in data) || isValidString(data.lensSpec, 0, 120)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPreferences(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'preferredLanguage',
+          'unitSystem',
+          'defaultServings',
+          'katoriMl',
+          'storeTranscriptHistory',
+          'reducedMotion',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'preferredLanguage',
+          'unitSystem',
+          'defaultServings',
+          'katoriMl',
+          'storeTranscriptHistory',
+          'reducedMotion',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.preferredLanguage in ['hinglish', 'hi', 'en', 'auto'] &&
+        data.unitSystem in ['metric', 'household', 'both'] &&
+        data.defaultServings is number && data.defaultServings >= 1 && data.defaultServings <= 24 &&
+        data.katoriMl is number && data.katoriMl >= 60 && data.katoriMl <= 400 &&
+        data.storeTranscriptHistory is bool &&
+        data.reducedMotion is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    match /recipes/{recipeId} {
+      allow get: if isSignedIn() && isValidId(recipeId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(recipeId) &&
+        isValidRecipe(incoming()) &&
+        incoming().id == recipeId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(recipeId) &&
+        existing().ownerId == request.auth.uid &&
+        isValidRecipe(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        (incoming().originalTranscript == existing().originalTranscript || incoming().originalTranscript == '') &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'description',
+          'cuisine',
+          'servings',
+          'prepTimeMinutes',
+          'cookTimeMinutes',
+          'language',
+          'originalTranscript',
+          'correctedTranscript',
+          'imageKey',
+          'imageMetadata',
+          'ingredients',
+          'steps',
+          'aiSuggestions',
+          'uncertainties',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() && isValidId(recipeId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /recipeImages/{imageId} {
+      allow get: if isSignedIn() && isValidId(imageId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(imageId) &&
+        isValidRecipeImage(incoming()) &&
+        incoming().id == imageId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/recipes/$(incoming().recipeId)) &&
+        getAfter(/databases/$(database)/documents/recipes/$(incoming().recipeId)).data.ownerId == request.auth.uid;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(imageId) &&
+        existing().ownerId == request.auth.uid &&
+        isValidRecipeImage(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().recipeId == existing().recipeId &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'dataUrl',
+          'mimeType',
+          'width',
+          'height',
+          'byteSize',
+          'provider',
+          'model',
+          'prompt',
+          'altText',
+          'fingerprint',
+          'cameraAngle',
+          'lensSpec',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() && isValidId(imageId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/preferences/{prefId} {
+      allow get: if isSignedIn() && isValidId(userId) && prefId == 'settings' && userId == request.auth.uid;
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        prefId == 'settings' &&
+        userId == request.auth.uid &&
+        isValidPreferences(incoming(), userId) &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        prefId == 'settings' &&
+        userId == request.auth.uid &&
+        existing().ownerId == request.auth.uid &&
+        isValidPreferences(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'preferredLanguage',
+          'unitSystem',
+          'defaultServings',
+          'katoriMl',
+          'storeTranscriptHistory',
+          'reducedMotion',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && prefId == 'settings' && userId == request.auth.uid;
+    }
+  }
+}
